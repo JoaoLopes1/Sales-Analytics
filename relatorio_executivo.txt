@@ -1,0 +1,26 @@
+RELATÓRIO EXECUTIVO - SUPERSTORE
+============================================================
+Data de geração: 04/08/2025 11:20
+============================================================
+
+MÉTRICAS GERAIS
+----------------------------------------
+Total de Vendas: $2,297,200.86
+Total de Lucro: $286,397.02
+Margem de Lucro: 12.47%
+Total de Pedidos: 5,009
+Total de Clientes: 793
+
+TOP PERFORMERS
+----------------------------------------
+
+CATEGORIAS:
+1. Technology: $836,154.03 | Lucro: $145,454.95 | Margem: 17.4%
+2. Furniture: $741,999.80 | Lucro: $18,451.27 | Margem: 2.5%
+3. Office Supplies: $719,047.03 | Lucro: $122,490.80 | Margem: 17.0%
+
+REGIÕES:
+1. West: $725,457.82 | Lucro: $108,418.45 | Margem: 14.9%
+2. East: $678,781.24 | Lucro: $91,522.78 | Margem: 13.5%
+3. Central: $501,239.89 | Lucro: $39,706.36 | Margem: 7.9%
+4. South: $391,721.91 | Lucro: $46,749.43 | Margem: 11.9%
