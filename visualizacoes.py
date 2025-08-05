@@ -6,6 +6,15 @@ from datetime import datetime
 import warnings
 warnings.filterwarnings('ignore')
 
+# Imports para análise de sazonalidade e tendências
+from scipy import stats
+from statsmodels.tsa.seasonal import seasonal_decompose
+from statsmodels.tsa.stattools import adfuller
+from sklearn.linear_model import LinearRegression
+from sklearn.preprocessing import PolynomialFeatures
+from sklearn.metrics import r2_score
+import calendar
+
 # Configurações para melhor visualização
 plt.style.use('seaborn-v0_8')
 sns.set_palette("husl")
@@ -52,6 +61,268 @@ def analise_vendas_temporais(df):
     print(f"\nVendas por trimestre:")
     for quarter, sales in vendas_trimestrais.items():
         print(f"Q{quarter}: ${sales:,.2f}")
+
+def analise_sazonalidade_tendencias(df):
+    """Análise avançada de sazonalidade e tendências"""
+    print("\n=== ANÁLISE DE SAZONALIDADE E TENDÊNCIAS ===")
+    
+    # Preparar dados temporais
+    df['Order Date'] = pd.to_datetime(df['Order Date'])
+    df['Order Month'] = df['Order Date'].dt.to_period('M')
+    
+    # Agregar vendas por mês
+    vendas_mensais = df.groupby('Order Month')['Sales'].sum().reset_index()
+    vendas_mensais['Order Month'] = vendas_mensais['Order Month'].astype(str)
+    vendas_mensais['Date'] = pd.to_datetime(vendas_mensais['Order Month'])
+    vendas_mensais = vendas_mensais.sort_values('Date')
+    
+    # Converter para série temporal
+    ts_data = vendas_mensais.set_index('Date')['Sales']
+    
+    # 1. ANÁLISE DE TENDÊNCIA LINEAR
+    print("\n📈 ANÁLISE DE TENDÊNCIA:")
+    
+    # Preparar dados para regressão
+    X = np.arange(len(ts_data)).reshape(-1, 1)
+    y = ts_data.values
+    
+    # Regressão linear
+    model_linear = LinearRegression()
+    model_linear.fit(X, y)
+    y_pred_linear = model_linear.predict(X)
+    r2_linear = r2_score(y, y_pred_linear)
+    
+    # Regressão polinomial (grau 2)
+    poly_features = PolynomialFeatures(degree=2)
+    X_poly = poly_features.fit_transform(X)
+    model_poly = LinearRegression()
+    model_poly.fit(X_poly, y)
+    y_pred_poly = model_poly.predict(X_poly)
+    r2_poly = r2_score(y, y_pred_poly)
+    
+    print(f"• Tendência Linear - R²: {r2_linear:.3f}")
+    print(f"• Tendência Polinomial - R²: {r2_poly:.3f}")
+    
+    # Determinar direção da tendência
+    slope = model_linear.coef_[0]
+    if slope > 0:
+        trend_direction = "CRESCENTE"
+        trend_emoji = "📈"
+    else:
+        trend_direction = "DECRESCENTE"
+        trend_emoji = "📉"
+    
+    print(f"• Direção da Tendência: {trend_emoji} {trend_direction}")
+    print(f"• Taxa de Crescimento: {slope:.2f} por período")
+    
+    # 2. ANÁLISE DE SAZONALIDADE
+    print("\n🔄 ANÁLISE DE SAZONALIDADE:")
+    
+    # Decomposição sazonal
+    try:
+        decomposition = seasonal_decompose(ts_data, period=12, extrapolate_trend='freq')
+        
+        # Plot da decomposição
+        fig, axes = plt.subplots(4, 1, figsize=(15, 12))
+        
+        # Dados originais
+        axes[0].plot(ts_data.index, ts_data.values, color='blue')
+        axes[0].set_title('Dados Originais', fontweight='bold')
+        axes[0].grid(True, alpha=0.3)
+        
+        # Tendência
+        axes[1].plot(decomposition.trend.index, decomposition.trend.values, color='red')
+        axes[1].set_title('Tendência', fontweight='bold')
+        axes[1].grid(True, alpha=0.3)
+        
+        # Sazonalidade
+        axes[2].plot(decomposition.seasonal.index, decomposition.seasonal.values, color='green')
+        axes[2].set_title('Sazonalidade', fontweight='bold')
+        axes[2].grid(True, alpha=0.3)
+        
+        # Resíduos
+        axes[3].plot(decomposition.resid.index, decomposition.resid.values, color='orange')
+        axes[3].set_title('Resíduos', fontweight='bold')
+        axes[3].grid(True, alpha=0.3)
+        
+        plt.tight_layout()
+        plt.savefig('decomposicao_sazonal.png', dpi=300, bbox_inches='tight')
+        plt.show()
+        
+        # Calcular força da sazonalidade
+        seasonal_strength = np.std(decomposition.seasonal) / np.std(decomposition.resid + decomposition.seasonal)
+        print(f"• Força da Sazonalidade: {seasonal_strength:.3f}")
+        
+        if seasonal_strength > 0.6:
+            sazonalidade = "FORTE"
+            saz_emoji = "🔴"
+        elif seasonal_strength > 0.3:
+            sazonalidade = "MÉDIA"
+            saz_emoji = "🟡"
+        else:
+            sazonalidade = "FRACA"
+            saz_emoji = "🟢"
+        
+        print(f"• Nível de Sazonalidade: {saz_emoji} {sazonalidade}")
+        
+    except Exception as e:
+        print(f"Erro na decomposição sazonal: {e}")
+    
+    # 3. ANÁLISE POR MÊS DO ANO
+    print("\n📅 ANÁLISE SAZONAL POR MÊS:")
+    
+    df['Month'] = df['Order Date'].dt.month
+    vendas_por_mes = df.groupby('Month')['Sales'].sum()
+    
+    # Mapear nomes dos meses
+    meses_nomes = {i: calendar.month_name[i] for i in range(1, 13)}
+    vendas_por_mes_nome = vendas_por_mes.rename(index=meses_nomes)
+    
+    # Plot sazonal por mês
+    plt.figure(figsize=(12, 6))
+    colors = plt.cm.Set3(np.linspace(0, 1, len(vendas_por_mes_nome)))
+    bars = plt.bar(vendas_por_mes_nome.index, vendas_por_mes_nome.values, color=colors)
+    
+    # Adicionar valores nas barras
+    for bar, value in zip(bars, vendas_por_mes_nome.values):
+        plt.text(bar.get_x() + bar.get_width()/2, bar.get_height() + 1000, 
+                f'${value:,.0f}', ha='center', va='bottom', fontweight='bold')
+    
+    plt.title('Vendas por Mês do Ano - Análise Sazonal', fontsize=16, fontweight='bold')
+    plt.xlabel('Mês')
+    plt.ylabel('Vendas ($)')
+    plt.xticks(rotation=45)
+    plt.grid(True, alpha=0.3)
+    plt.tight_layout()
+    plt.savefig('sazonalidade_mensal.png', dpi=300, bbox_inches='tight')
+    plt.show()
+    
+    # Identificar meses de pico e baixa
+    mes_pico = vendas_por_mes_nome.idxmax()
+    mes_baixa = vendas_por_mes_nome.idxmin()
+    valor_pico = vendas_por_mes_nome.max()
+    valor_baixa = vendas_por_mes_nome.min()
+    
+    print(f"• Mês de Pico: {mes_pico} (${valor_pico:,.2f})")
+    print(f"• Mês de Baixa: {mes_baixa} (${valor_baixa:,.2f})")
+    print(f"• Variação Sazonal: {((valor_pico - valor_baixa) / valor_baixa * 100):.1f}%")
+    
+    # 4. ANÁLISE DE ESTACIONARIEDADE
+    print("\n📊 TESTE DE ESTACIONARIEDADE:")
+    
+    try:
+        # Teste de Dickey-Fuller
+        adf_result = adfuller(ts_data.dropna())
+        adf_statistic = adf_result[0]
+        p_value = adf_result[1]
+        
+        print(f"• Estatística ADF: {adf_statistic:.4f}")
+        print(f"• P-valor: {p_value:.4f}")
+        
+        if p_value < 0.05:
+            estacionaria = "ESTACIONÁRIA"
+            est_emoji = "✅"
+        else:
+            estacionaria = "NÃO ESTACIONÁRIA"
+            est_emoji = "❌"
+        
+        print(f"• Série Temporal: {est_emoji} {estacionaria}")
+        
+    except Exception as e:
+        print(f"Erro no teste de estacionariedade: {e}")
+    
+    # 5. ANÁLISE DE CORRELAÇÃO TEMPORAL
+    print("\n🔗 ANÁLISE DE CORRELAÇÃO TEMPORAL:")
+    
+    # Correlação entre vendas e lucro
+    lucro_mensal = df.groupby('Order Month')['Profit'].sum()
+    correlacao_vendas_lucro = np.corrcoef(ts_data.values, lucro_mensal.values)[0, 1]
+    print(f"• Correlação Vendas vs Lucro: {correlacao_vendas_lucro:.3f}")
+    
+    # Correlação entre vendas e número de pedidos
+    pedidos_mensal = df.groupby('Order Month')['Order ID'].nunique()
+    correlacao_vendas_pedidos = np.corrcoef(ts_data.values, pedidos_mensal.values)[0, 1]
+    print(f"• Correlação Vendas vs Pedidos: {correlacao_vendas_pedidos:.3f}")
+    
+    # 6. VISUALIZAÇÃO COMPARATIVA DE TENDÊNCIAS
+    plt.figure(figsize=(15, 8))
+    
+    # Dados originais
+    plt.plot(ts_data.index, ts_data.values, 'o-', label='Dados Reais', linewidth=2, markersize=6)
+    
+    # Tendência linear
+    plt.plot(ts_data.index, y_pred_linear, 'r--', label=f'Tendência Linear (R²={r2_linear:.3f})', linewidth=2)
+    
+    # Tendência polinomial
+    plt.plot(ts_data.index, y_pred_poly, 'g--', label=f'Tendência Polinomial (R²={r2_poly:.3f})', linewidth=2)
+    
+    plt.title('Análise de Tendências - Vendas Mensais', fontsize=16, fontweight='bold')
+    plt.xlabel('Data')
+    plt.ylabel('Vendas ($)')
+    plt.legend()
+    plt.grid(True, alpha=0.3)
+    plt.xticks(rotation=45)
+    plt.tight_layout()
+    plt.savefig('analise_tendencias.png', dpi=300, bbox_inches='tight')
+    plt.show()
+    
+    # 7. INSIGHTS E RECOMENDAÇÕES
+    print("\n💡 INSIGHTS E RECOMENDAÇÕES:")
+    print("-" * 50)
+    
+    # Insights baseados na análise
+    insights = []
+    
+    if slope > 0:
+        insights.append("✅ Tendência de crescimento identificada")
+    else:
+        insights.append("⚠️ Tendência de declínio identificada")
+    
+    if seasonal_strength > 0.6:
+        insights.append("✅ Padrão sazonal forte detectado")
+    elif seasonal_strength > 0.3:
+        insights.append("🟡 Padrão sazonal moderado detectado")
+    else:
+        insights.append("🟢 Padrão sazonal fraco ou inexistente")
+    
+    if correlacao_vendas_lucro > 0.7:
+        insights.append("✅ Alta correlação entre vendas e lucro")
+    elif correlacao_vendas_lucro > 0.5:
+        insights.append("🟡 Correlação moderada entre vendas e lucro")
+    else:
+        insights.append("⚠️ Baixa correlação entre vendas e lucro")
+    
+    # Recomendações
+    recomendacoes = []
+    
+    if slope > 0:
+        recomendacoes.append("🚀 Manter estratégias de crescimento")
+    else:
+        recomendacoes.append("🔍 Investigar causas do declínio")
+    
+    if seasonal_strength > 0.6:
+        recomendacoes.append(f"📅 Planejar campanhas para {mes_pico}")
+        recomendacoes.append(f"💡 Reduzir estoque para {mes_baixa}")
+    
+    if correlacao_vendas_lucro < 0.5:
+        recomendacoes.append("💰 Otimizar mix de produtos para melhorar margem")
+    
+    # Exibir insights e recomendações
+    for insight in insights:
+        print(f"• {insight}")
+    
+    print("\n🎯 RECOMENDAÇÕES:")
+    for rec in recomendacoes:
+        print(f"• {rec}")
+    
+    return {
+        'trend_direction': trend_direction,
+        'trend_slope': slope,
+        'seasonal_strength': seasonal_strength,
+        'peak_month': mes_pico,
+        'low_month': mes_baixa,
+        'correlation_sales_profit': correlacao_vendas_lucro
+    }
 
 def analise_categorias_produtos(df):
     """Análise por categorias e sub-categorias"""
@@ -292,6 +563,7 @@ def main():
     
     # Executar análises
     analise_vendas_temporais(df)
+    analise_sazonalidade_tendencias(df)
     analise_categorias_produtos(df)
     analise_regioes(df)
     analise_lucratividade(df)
@@ -301,6 +573,7 @@ def main():
     
     print("\n=== ANÁLISE CONCLUÍDA ===")
     print("✅ Visualizações salvas como imagens PNG")
+    print("✅ Análise de sazonalidade e tendências concluída")
     print("✅ Arquivos de métricas criados para Power BI")
     print("📊 Dados prontos para criação de dashboards!")
 

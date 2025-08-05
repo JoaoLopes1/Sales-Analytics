@@ -148,6 +148,7 @@ def gerar_relatorio_executivo():
         f.write(f"Margem de Lucro: {margem_lucro:.2f}%\n")
         f.write(f"Total de Pedidos: {total_pedidos:,}\n")
         f.write(f"Total de Clientes: {total_clientes:,}\n")
+        f.write(f"Venda Média por Pedido: ${total_vendas/total_pedidos:,.2f}\n")
         
         f.write("\nTOP PERFORMERS\n")
         f.write("-" * 40 + "\n")
@@ -163,8 +164,45 @@ def gerar_relatorio_executivo():
             lucro = df[df['Region'] == regiao]['Profit'].sum()
             margem = (lucro / vendas) * 100
             f.write(f"{i}. {regiao}: ${vendas:,.2f} | Lucro: ${lucro:,.2f} | Margem: {margem:.1f}%\n")
-    
-    print("✅ Relatório executivo salvo em: relatorio_executivo.txt")
+        
+        f.write("\nSEGMENTOS:\n")
+        for i, (segmento, vendas) in enumerate(vendas_segmento.items(), 1):
+            lucro = df[df['Segment'] == segmento]['Profit'].sum()
+            margem = (lucro / vendas) * 100
+            f.write(f"{i}. {segmento}: ${vendas:,.2f} | Lucro: ${lucro:,.2f} | Margem: {margem:.1f}%\n")
+        
+        f.write("\nTOP 5 PRODUTOS:\n")
+        for i, (produto, vendas) in enumerate(top_produtos.head().items(), 1):
+            f.write(f"{i}. {produto}: ${vendas:,.2f}\n")
+        
+        f.write("\nTOP 5 CLIENTES:\n")
+        for i, (cliente, vendas) in enumerate(top_clientes.head().items(), 1):
+            f.write(f"{i}. {cliente}: ${vendas:,.2f}\n")
+        
+        f.write("\nINSIGHTS ESTRATÉGICOS\n")
+        f.write("-" * 40 + "\n")
+        f.write(f"Categoria com maior volume: {melhor_categoria}\n")
+        f.write(f"Região com melhor performance: {melhor_regiao}\n")
+        f.write(f"Segmento mais lucrativo: {melhor_segmento}\n")
+        f.write(f"Mês com maior vendas: {meses[mes_maior_venda]}\n")
+        f.write(f"Mês com menor vendas: {meses[mes_menor_venda]}\n")
+        f.write(f"Categoria mais lucrativa: {categoria_mais_lucrativa}\n")
+        f.write(f"Categoria menos lucrativa: {categoria_menos_lucrativa}\n")
+        
+        f.write("\nRECOMENDAÇÕES\n")
+        f.write("-" * 40 + "\n")
+        f.write("1. Focar em produtos da categoria mais vendida\n")
+        f.write("2. Expandir operações na região de melhor performance\n")
+        f.write("3. Desenvolver estratégias específicas para o segmento líder\n")
+        f.write("4. Planejar campanhas sazonais baseadas nos meses de pico\n")
+        f.write("5. Investigar oportunidades na categoria menos lucrativa\n")
+        f.write("6. Desenvolver programas de fidelização para top clientes\n")
+        f.write("7. Monitorar continuamente a margem de lucro\n")
+        f.write("8. Implementar análise preditiva para otimizar estoque\n")
+        
+        f.write("\n" + "="*60 + "\n")
+        f.write("RELATÓRIO CONCLUÍDO\n")
+        f.write("="*60 + "\n")
 
 if __name__ == "__main__":
     gerar_relatorio_executivo() 

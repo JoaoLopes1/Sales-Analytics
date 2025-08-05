@@ -31,6 +31,11 @@ Este projeto realiza uma análise completa do dataset Sample - Superstore.csv, a
 - `vendas_segmento.png` - Vendas por segmento de cliente
 - `top_clientes.png` - Top 10 clientes por vendas
 
+### Análise de Sazonalidade e Tendências
+- `decomposicao_sazonal.png` - Decomposição sazonal (tendência, sazonalidade, resíduos)
+- `sazonalidade_mensal.png` - Vendas por mês do ano
+- `analise_tendencias.png` - Análise comparativa de tendências (linear vs polinomial)
+
 ## 🔧 Scripts Python
 
 ### 1. `analise.py`
@@ -44,6 +49,7 @@ Script principal que realiza:
 ### 2. `visualizacoes.py`
 Script que gera:
 - Análises temporais de vendas
+- **Análise de sazonalidade e tendências**
 - Análises por categorias e produtos
 - Análises geográficas
 - Análises de lucratividade
@@ -66,6 +72,13 @@ Script que gera:
 2. **Oeste** é a região com melhor performance
 3. **Consumer** é o segmento com mais vendas
 4. **California** é o estado com maior volume de vendas
+
+### Análise de Sazonalidade e Tendências
+- **Decomposição Sazonal**: Identifica padrões sazonais, tendências e resíduos
+- **Teste de Estacionariedade**: Verifica se a série temporal é estacionária
+- **Análise de Correlação**: Correlação entre vendas, lucro e número de pedidos
+- **Detecção de Tendências**: Análise linear e polinomial das tendências
+- **Insights Sazonais**: Identificação de meses de pico e baixa
 
 ## 🚀 Como Usar no Power BI
 

@@ -1,6 +1,6 @@
 RELATÓRIO EXECUTIVO - SUPERSTORE
 ============================================================
-Data de geração: 04/08/2025 11:20
+Data de geração: 05/08/2025 10:46
 ============================================================
 
 MÉTRICAS GERAIS
@@ -10,6 +10,7 @@ Total de Lucro: $286,397.02
 Margem de Lucro: 12.47%
 Total de Pedidos: 5,009
 Total de Clientes: 793
+Venda Média por Pedido: $458.61
 
 TOP PERFORMERS
 ----------------------------------------
@@ -24,3 +25,47 @@ REGIÕES:
 2. East: $678,781.24 | Lucro: $91,522.78 | Margem: 13.5%
 3. Central: $501,239.89 | Lucro: $39,706.36 | Margem: 7.9%
 4. South: $391,721.91 | Lucro: $46,749.43 | Margem: 11.9%
+
+SEGMENTOS:
+1. Consumer: $1,161,401.34 | Lucro: $134,119.21 | Margem: 11.5%
+2. Corporate: $706,146.37 | Lucro: $91,979.13 | Margem: 13.0%
+3. Home Office: $429,653.15 | Lucro: $60,298.68 | Margem: 14.0%
+
+TOP 5 PRODUTOS:
+1. Canon imageCLASS 2200 Advanced Copier: $61,599.82
+2. Fellowes PB500 Electric Punch Plastic Comb Binding Machine with Manual Bind: $27,453.38
+3. Cisco TelePresence System EX90 Videoconferencing Unit: $22,638.48
+4. HON 5400 Series Task Chairs for Big and Tall: $21,870.58
+5. GBC DocuBind TL300 Electric Binding System: $19,823.48
+
+TOP 5 CLIENTES:
+1. Sean Miller: $25,043.05
+2. Tamara Chand: $19,052.22
+3. Raymond Buch: $15,117.34
+4. Tom Ashbrook: $14,595.62
+5. Adrian Barton: $14,473.57
+
+INSIGHTS ESTRATÉGICOS
+----------------------------------------
+Categoria com maior volume: Technology
+Região com melhor performance: West
+Segmento mais lucrativo: Consumer
+Mês com maior vendas: Novembro
+Mês com menor vendas: Fevereiro
+Categoria mais lucrativa: Technology
+Categoria menos lucrativa: Furniture
+
+RECOMENDAÇÕES
+----------------------------------------
+1. Focar em produtos da categoria mais vendida
+2. Expandir operações na região de melhor performance
+3. Desenvolver estratégias específicas para o segmento líder
+4. Planejar campanhas sazonais baseadas nos meses de pico
+5. Investigar oportunidades na categoria menos lucrativa
+6. Desenvolver programas de fidelização para top clientes
+7. Monitorar continuamente a margem de lucro
+8. Implementar análise preditiva para otimizar estoque
+
+============================================================
+RELATÓRIO CONCLUÍDO
+============================================================
